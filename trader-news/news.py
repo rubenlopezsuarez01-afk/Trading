@@ -189,6 +189,9 @@ class Fetcher(object):
             raise NewsError("HTTP %s for %s" % (exc.code, url))
         except urllib.error.URLError as exc:
             raise NewsError("could not reach %s: %s" % (url, exc.reason))
+        except (TimeoutError, OSError) as exc:
+            # a read that times out or a reset connection is not a URLError
+            raise NewsError("could not reach %s: %s" % (url, exc))
 
 
 def yahoo_symbol(ticker):
