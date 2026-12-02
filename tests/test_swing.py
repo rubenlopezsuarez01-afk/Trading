@@ -33,4 +33,7 @@ class Swing(unittest.TestCase):
         up = swing.analyse("UP", series([100 + i for i in range(80)]), 5, 4.0)
         self.assertIn("breakout_20d", up["today"])
         self.assertGreater(swing.score(up), swing.score({"history": []}))
+        self.assertEqual(swing.baseline(series([100 + i for i in range(60)]), hold=5),
+                         round(sorted((100 + i + 5) / (100 + i) * 100 - 100 for i in range(30, 55))[12], 2))
+        self.assertIn("edge_pct", up["history"][0])
         self.assertEqual(swing.analyse("NEW", series(range(10)), 5, 0)["error"], "not enough history")

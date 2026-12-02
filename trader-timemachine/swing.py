@@ -7,7 +7,9 @@ companion for a hold of about a week: it takes the scanner's daily setups
 (breakout_20d, bull_flag, reclaim_ma20, oversold, oversold_bounce, the same
 rules as trader-scanner's find_setups), walks two years of daily closes and,
 for every day a setup the stock shows today also fired in the past, measures
-the return N sessions later (5 by default).
+the return N sessions later (5 by default; 21 is about a month, 63 about three).
+"edge" is that median minus the median from ANY day over the same hold: a
+stock in a strong trend rose after every setup, and the setup added nothing.
 
     python3 swing.py --symbols VLO,SLB,SN            # setups the stock shows today
     python3 swing.py --watchlist trader/watchlist.json --hold 5 --amount 50 --fee 1
@@ -82,6 +84,14 @@ def replay(closes, setup, hold=5, min_bars=30):
     return out
 
 
+def baseline(closes, hold=5, min_bars=30):
+    """Median return over `hold` sessions from ANY day: what the stock did anyway.
+    A setup only adds something when it beats this."""
+    c = [x for _, x in closes] if closes and isinstance(closes[0], tuple) else list(closes)
+    rets = [(c[i + hold] / c[i] - 1) * 100 for i in range(min_bars, len(c) - hold)]
+    return round(statistics.median(rets), 2) if rets else None
+
+
 def summarise(rets, fee_pct=0.0):
     if not rets:
         return None
@@ -99,11 +109,13 @@ def analyse(sym, closes, hold, fee_pct, only=None):
         return {"symbol": sym, "error": "not enough history"}
     today_tags, nums = find_setups([x for _, x in closes])
     setups = [only] if only else today_tags
+    base = baseline(closes, hold)
     rows = []
     for s in setups:
         st = summarise(replay(closes, s, hold), fee_pct)
         if st:
-            rows.append(dict(st, setup=s))
+            rows.append(dict(st, setup=s, any_day_median_pct=base,
+                             edge_pct=round(st["median_pct"] - base, 2) if base is not None else None))
     return {"symbol": sym, "last_close": round(closes[-1][1], 2), "date": str(closes[-1][0]),
             "today": today_tags, "rsi": round(nums["rsi"], 1) if nums["rsi"] is not None else None,
             "history": rows}
@@ -180,9 +192,10 @@ def main(argv=None):
                 print("  %-6s %9.2f  no setup today" % (r["symbol"], r["last_close"]))
                 continue
             print("  %-6s %9.2f  %-16s %3d signals  median %+6.2f%%  net %+6.2f%%  up %3d%%  "
-                  "beats fees %3d%%  worst %+6.2f%%" % (
+                  "beats fees %3d%%  worst %+6.2f%%  edge %+6.2f%%" % (
                       r["symbol"], r["last_close"], h["setup"], h["signals"], h["median_pct"],
-                      h["median_net_pct"], h["positive_pct"], h["beats_fees_pct"], h["worst_pct"]))
+                      h["median_net_pct"], h["positive_pct"], h["beats_fees_pct"], h["worst_pct"],
+                      h["edge_pct"] if h.get("edge_pct") is not None else 0.0))
     for n in notes:
         print("note: " + n)
     print("Not financial advice. A setup's past is not its future.")

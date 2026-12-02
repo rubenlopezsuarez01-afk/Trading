@@ -18,10 +18,12 @@ Lee antes `CLAUDE.md`, `trader/config.json` y `trader/cartera.json`.
 - Fondos y ETF: no se venden por noticias del dia. Solo avisa de caidas de mas del 10 % en un mes
   (momento de aportacion extra con 1 orden grande) o de un cambio estructural.
 
-## 3. Ideas de compra (1 a 5, o ninguna)
+## 3. Ideas de compra (unas 10: de semanas, de un mes y de meses; o ninguna)
 1. `python3 trader-scanner/scan.py universe` (si `trader/universe.txt` tiene mas de 1 dia) y
    `python3 trader-scanner/scan.py daily`.
-2. `python3 trader-timemachine/swing.py --top 40` sobre la watchlist (5 sesiones, 50 EUR, 1 EUR por orden).
+2. `python3 trader-timemachine/swing.py --top 40 --hold H` sobre la watchlist, para tres plazos:
+   semanas (H=5), un mes (H=21) y meses (H=63). 50 EUR, 1 EUR por orden. Mira `edge`: la senal
+   solo aporta si su mediana supera la de cualquier dia (si no, es solo tendencia pasada).
 3. Filtra: mediana neta de comisiones > 0, gana a las comisiones en >= 50 % de las senales,
    >= 10 senales, peor caso no peor que -12 %, precio y liquidez normales.
 4. Para las 5 mejores: trader-news (sin resultados ni compras/OPAs pendientes en los proximos 7 dias),
