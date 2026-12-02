@@ -29,7 +29,9 @@ Lee antes `CLAUDE.md`, `trader/config.json` y `trader/cartera.json`.
 5. trader-exit (stop -6 %), trader-budget/trader-risk a mano: perdida en el stop + 2 EUR de comisiones
    <= 5 EUR. trader-entry y trader-broker no aplican: orden manual en Trade Republic tras las 16:00
    hora de Espana. Di si cabe 1 accion entera en 50 EUR (permite stop-loss real).
-6. Si ninguna pasa los filtros, dilo: "hoy ninguna idea compensa las comisiones".
+6. Si `cartera.json` tiene `margen_mes`, propon como repartirlo (diversificar vs. swing) y
+   repite `swing.py --amount` con el importe propuesto: con mas importe la comision pesa menos.
+7. Si ninguna pasa los filtros, dilo: "hoy ninguna idea compensa las comisiones".
 
 ## 4. Formato (corto, para leer en el movil)
 - Titulo con la fecha. Secciones: Mundo, Mi cartera, Ideas (tabla: ticker, setup, mediana 5d,
