@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 trader/*
 !trader/config.json
+!trader/cartera.json
+!trader/resumen-diario.md

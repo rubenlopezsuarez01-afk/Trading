@@ -1,0 +1,19 @@
+{
+  "_note": "Cartera real en Trade Republic, actualizada a mano. Valores en EUR del 2026-12-02. Cambia este archivo cuando compres o vendas.",
+  "actualizado": "2026-12-02",
+  "acciones": [
+    {"ticker": "VLO", "nombre": "Valero Energy", "invertido_eur": 50, "comision_compra_eur": 1,
+     "fecha_compra": "2026-12-01", "precio_entrada_usd": 351.43, "stop_usd": 330.34,
+     "vender_desde": "2026-12-09", "tipo": "swing ~1 semana, fracciones por importe"}
+  ],
+  "etf": [
+    {"nombre": "MSCI Emerging Markets", "proxy": "EEM", "valor_eur": 295.18}
+  ],
+  "fondos": [
+    {"nombre": "Fidelity S&P 500 Index", "proxy": "SPY", "valor_eur": 606.85, "plan_mensual_eur": 150},
+    {"nombre": "Vanguard European Stock Index", "proxy": "VGK", "valor_eur": 256.87, "plan_mensual_eur": 100},
+    {"nombre": "Fidelity MSCI Japan Index", "proxy": "EWJ", "valor_eur": 112.40, "plan_mensual_eur": 50}
+  ],
+  "plan_mensual": {"dia": 2, "total_eur": 300, "comision": 0,
+                   "nota": "Plan de inversion sin comision. Oro propuesto (Xetra-Gold DE000A0S9GB0), pendiente de decidir."}
+}
