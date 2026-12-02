@@ -16,7 +16,7 @@
     {
       "ticker": "CBSH",
       "nombre": "Commerce Bancshares",
-      "invertido_eur": 50,
+      "invertido_eur": 46.0,
       "comision_compra_eur": 1,
       "fecha_compra": "2026-12-02",
       "precio_entrada_usd": 49.92,
@@ -24,7 +24,9 @@
       "stop_pct": -8,
       "vender_desde": "2027-03-02",
       "tipo": "~3 meses, 1 accion entera con stop-loss real",
-      "pendiente_confirmar": "precio real de compra en EUR"
+      "acciones": 1,
+      "precio_entrada_eur": 46.0,
+      "stop_eur": 42.32
     }
   ],
   "etf": [
@@ -64,12 +66,13 @@
       "isin": "DE000A0S9GB0",
       "importe_eur": 100,
       "desde": "2026-12",
-      "nota": "Plan sin comision, sin stop-loss (diversificacion a largo plazo)"
+      "nota": "Plan sin comision, sin stop-loss (diversificacion a largo plazo)",
+      "estado": "pendiente: aun no creado"
     }
   },
   "margen_mes": {
     "mes": "2026-12",
-    "disponible_eur": 50,
-    "nota": "Quedan 50 EUR tras CBSH (50) y el plan de oro (100)."
+    "disponible_eur": 153,
+    "nota": "200 - 47 (CBSH 46 + 1 comision) = 153. Si se crea el plan de oro de 100, quedan 53."
   }
 }
