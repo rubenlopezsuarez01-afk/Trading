@@ -60,14 +60,18 @@
     "dia": 2,
     "total_eur": 300,
     "comision": 0,
-    "nota": "Plan de inversion sin comision. Oro propuesto (Xetra-Gold DE000A0S9GB0), pendiente de decidir.",
+    "nota": "Plan de inversion sin comision. Oro: Xtrackers IE Physical Gold (DE000A2T0VU5), pendiente de crear.",
     "oro": {
-      "nombre": "Xetra-Gold",
-      "isin": "DE000A0S9GB0",
+      "nombre": "Xtrackers IE Physical Gold ETC",
+      "isin": "DE000A2T0VU5",
       "importe_eur": 100,
       "desde": "2026-12",
-      "nota": "Plan sin comision, sin stop-loss (diversificacion a largo plazo)",
-      "estado": "pendiente: aun no creado"
+      "nota": "Xetra-Gold no esta en Trade Republic. Plan sin comision, dia 16, sin stop-loss.",
+      "estado": "pendiente: aun no creado",
+      "alternativas": [
+        "iShares Physical Gold ETC IE00B4ND3602",
+        "Invesco Physical Gold ETC IE00B579F325"
+      ]
     }
   },
   "margen_mes": {
