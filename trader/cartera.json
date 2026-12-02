@@ -12,6 +12,19 @@
       "stop_usd": 330.34,
       "vender_desde": "2026-12-09",
       "tipo": "swing ~1 semana, fracciones por importe"
+    },
+    {
+      "ticker": "CBSH",
+      "nombre": "Commerce Bancshares",
+      "invertido_eur": 50,
+      "comision_compra_eur": 1,
+      "fecha_compra": "2026-12-02",
+      "precio_entrada_usd": 49.92,
+      "stop_usd": 45.92,
+      "stop_pct": -8,
+      "vender_desde": "2027-03-02",
+      "tipo": "~3 meses, 1 accion entera con stop-loss real",
+      "pendiente_confirmar": "precio real de compra en EUR"
     }
   ],
   "etf": [
@@ -45,11 +58,18 @@
     "dia": 2,
     "total_eur": 300,
     "comision": 0,
-    "nota": "Plan de inversion sin comision. Oro propuesto (Xetra-Gold DE000A0S9GB0), pendiente de decidir."
+    "nota": "Plan de inversion sin comision. Oro propuesto (Xetra-Gold DE000A0S9GB0), pendiente de decidir.",
+    "oro": {
+      "nombre": "Xetra-Gold",
+      "isin": "DE000A0S9GB0",
+      "importe_eur": 100,
+      "desde": "2026-12",
+      "nota": "Plan sin comision, sin stop-loss (diversificacion a largo plazo)"
+    }
   },
   "margen_mes": {
     "mes": "2026-12",
-    "disponible_eur": 200,
-    "nota": "Dinero extra este mes para invertir o diversificar, ademas del plan de 300 EUR."
+    "disponible_eur": 50,
+    "nota": "Quedan 50 EUR tras CBSH (50) y el plan de oro (100)."
   }
 }
