@@ -29,7 +29,8 @@ Sources, one request each per ticker:
     and the tool says so; headlines still run.
 
   - Extra headline feeds per ticker, from sources.json next to this script
-    (Google News, Nasdaq, Seeking Alpha; Finnhub once you save a free key).
+    (Google News by company name, Nasdaq, Seeking Alpha; Finnhub once you save
+    a free key). Names come from trader/universe.txt (trader-scanner).
     --no-extra turns them off.
   - World briefing (--world): central banks, markets by region (Europe, Spain,
     Asia, Latin America, Africa, Middle East, Oceania) and every sector, from
@@ -60,6 +61,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -204,6 +206,8 @@ class Fetcher(object):
             raise NewsError("HTTP %s for %s" % (exc.code, url))
         except urllib.error.URLError as exc:
             raise NewsError("could not reach %s: %s" % (url, exc.reason))
+        except ValueError as exc:  # a malformed URL, e.g. a raw space
+            raise NewsError("bad URL %s: %s" % (url, exc))
         except (TimeoutError, OSError) as exc:
             # a read that times out or a reset connection is not a URLError
             raise NewsError("could not reach %s: %s" % (url, exc))
@@ -434,6 +438,53 @@ def fingerprint(it):
 
 # ---------------------------------------------------------------- the check
 
+UNIVERSE = "trader/universe.txt"  # SYMBOL|Name, written by trader-scanner
+_CUT = (" Common Stock", " Class ", " Ordinary", " Sponsored", " American Depositary", " New Common",
+        " Depositary", " Units", " Common Shares", " Shares")
+_SUFFIX = (", Inc.", " Inc.", ", Inc", " Inc", " Corporation", " Corp.", " Corp", " Ltd.", " Ltd",
+           " Limited", " plc", " PLC", " N.V.", " S.A.B. de C.V.", " S.A.", " SE", " AG", " Co.",
+           " Holdings", " Group", ",", ".")
+
+
+def short_name(full):
+    """'Valero Energy Corporation Common Stock' -> 'Valero Energy' (kept long enough to search)."""
+    name = (full or "").strip()
+    for c in _CUT:
+        i = name.find(c)
+        if i > 0:
+            name = name[:i]
+    name = name.strip()
+    changed = True
+    while changed:
+        changed = False
+        for suf in _SUFFIX:
+            if name.endswith(suf) and len(name) - len(suf) >= 5:
+                name = name[:-len(suf)].strip()
+                changed = True
+    return name
+
+
+def company_names(path=UNIVERSE):
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                if "|" in line:
+                    sym, name = line.rstrip("\n").split("|", 1)
+                    out[sym.strip().upper()] = name.strip()
+    except OSError:
+        pass
+    return out
+
+
+def search_query(ticker, name):
+    """What Google News is asked: the company's name in quotes beats a bare ticker
+    (CX would find Mazda SUVs and NOV every November)."""
+    short = short_name(name) if name else ""
+    q = '"%s" stock' % short if short else "%s stock" % ticker
+    return urllib.parse.quote_plus(q)
+
+
 def load_sources(path=SOURCES):
     doc = load_json(path) if path else None
     if doc is None:
@@ -451,12 +502,17 @@ def collect_extra(fetcher, watch, sources, now=None, errors=None):
     """The per-ticker feeds in sources.json (Google News, Nasdaq, ...)."""
     errors = [] if errors is None else errors
     now = now or _dt.datetime.now(_dt.timezone.utc)
+    names = None
     items = []
     for feed in sources.get("ticker_feeds", []):
         if not feed.get("enabled", True):
             continue
         for t in sorted(watch):
+            if "{query}" in feed["url"] and names is None:
+                names = {} if fetcher.offline else company_names()
+            name = watch.get(t) or (names or {}).get(t)
             url = (feed["url"].replace("{ticker}", yahoo_symbol(t))
+                   .replace("{query}", search_query(t, name) if "{query}" in feed["url"] else "")
                    .replace("{from}", (now - _dt.timedelta(days=3)).strftime("%Y-%m-%d"))
                    .replace("{to}", now.strftime("%Y-%m-%d")))
             try:
@@ -522,7 +578,7 @@ def collect(fetcher, watch, state, sec=True, forms=("8-K",), count=10, errors=No
                 continue
             for form in forms:
                 try:
-                    data = fetcher.get(SEC_FEED % (cik, form, count),
+                    data = fetcher.get(SEC_FEED % (cik, urllib.parse.quote(form), count),
                                        "sec-%s-%s.xml" % (form, cik), sec=True)
                     items += parse_sec_atom(data, t)
                 except NewsError as exc:

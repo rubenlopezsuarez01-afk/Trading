@@ -4,7 +4,7 @@
     {
       "name": "Google News",
       "slug": "google",
-      "url": "https://news.google.com/rss/search?q={ticker}+stock+when:3d&hl=en-US&gl=US&ceid=US:en",
+      "url": "https://news.google.com/rss/search?q={query}+when:3d&hl=en-US&gl=US&ceid=US:en",
       "enabled": true
     },
     {

@@ -204,6 +204,31 @@ class Check(unittest.TestCase):
         self.assertEqual(state["last_check"], now.isoformat())
 
 
+class Urls(unittest.TestCase):
+    def test_form_with_a_space_is_encoded(self):
+        seen = []
+
+        class Rec(news.Fetcher):
+            def get(self, url, name, sec=False, ua=None):
+                seen.append(url)
+                raise news.NewsError("offline: no file %s" % name)
+
+        errors = []
+        news.collect(Rec("A a@example.org"), {"AAPL": None}, {"ciks": {"AAPL": "0000320193"}},
+                     forms=["SC 13D"], errors=errors)
+        self.assertTrue(any("type=SC%2013D" in u for u in seen), seen)
+
+
+class Names(unittest.TestCase):
+    def test_short_names_for_the_search(self):
+        self.assertEqual(news.short_name("Valero Energy Corporation Common Stock"), "Valero Energy")
+        self.assertEqual(news.short_name("Cemex, S.A.B. de C.V. Sponsored ADR"), "Cemex")
+        self.assertEqual(news.short_name("NOV Inc. Common Stock"), "NOV Inc")
+        self.assertEqual(news.short_name("Riskified Ltd. Class A Ordinary Shares"), "Riskified")
+        self.assertEqual(news.search_query("CX", "Cemex, S.A.B. de C.V. Sponsored ADR"), "%22Cemex%22+stock")
+        self.assertEqual(news.search_query("ZZZ", None), "ZZZ+stock")
+
+
 class Sources(unittest.TestCase):
     SRC = os.path.join(DIR, "sources-test.json")
 
@@ -288,7 +313,8 @@ class Sources(unittest.TestCase):
             self.assertIn(r, regions)
         for f in doc["ticker_feeds"] + doc["world_feeds"]:
             self.assertTrue(f["url"].startswith("https://"), f["name"])
-        self.assertIn("{ticker}", doc["ticker_feeds"][0]["url"])
+        self.assertIn("{query}", doc["ticker_feeds"][0]["url"])
+        self.assertIn("{ticker}", doc["ticker_feeds"][1]["url"])
 
 
 if __name__ == "__main__":
