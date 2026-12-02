@@ -1,0 +1,11 @@
+{
+  "ticker_feeds": [
+    {"name": "Google News", "slug": "gnews", "url": "https://news.google.com/rss/search?q={ticker}+stock", "enabled": true},
+    {"name": "Finnhub", "slug": "fh", "type": "finnhub", "url": "https://finnhub.io/api/v1/company-news?symbol={ticker}&from={from}&to={to}", "enabled": true}
+  ],
+  "world_feeds": [
+    {"name": "Test central bank", "slug": "test-central-bank", "sector": "Bancos centrales", "region": "Europa", "url": "https://example.org/cb.xml"},
+    {"name": "Test Africa", "slug": "test-africa", "sector": "Macro", "region": "Africa", "url": "https://example.org/africa.rdf"},
+    {"name": "Test offline missing", "slug": "test-missing", "sector": "Energia", "region": "Mundo", "url": "https://example.org/missing.xml"}
+  ]
+}

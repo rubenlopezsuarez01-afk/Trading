@@ -10,6 +10,9 @@ stock has moved today and a flag on anything that touches your tickers.
     python3 news.py --tickers TSLA --all --hours 72  # everything in the last 3 days, seen or not
     python3 news.py --no-sec                         # headlines only
     python3 news.py --no-moves                       # skip the price line per ticker
+    python3 news.py --world                          # world briefing: every region and sector
+    python3 news.py --world --region Asia --sector Energia
+    python3 news.py --list-sources                   # what is read, and from where
 
 Your tickers, when --tickers is not given: every hit in trader/watchlist.json
 (trader-scanner), the symbol in trader/plan.json (trader-exit) and the
@@ -24,6 +27,14 @@ Sources, one request each per ticker:
     SEC needs a User-Agent with your name and email (sec_user_agent in
     trader/config.json or SEC_USER_AGENT). Without one the SEC part is skipped
     and the tool says so; headlines still run.
+
+  - Extra headline feeds per ticker, from sources.json next to this script
+    (Google News, Nasdaq, Seeking Alpha; Finnhub once you save a free key).
+    --no-extra turns them off.
+  - World briefing (--world): central banks, markets by region (Europe, Spain,
+    Asia, Latin America, Africa, Middle East, Oceania) and every sector, from
+    world_feeds in sources.json. Filter with --region and --sector; --sources
+    lists them.
 
   - The move: Yahoo Finance's chart endpoint (unofficial, can lag), the last
     price against yesterday's close:
@@ -59,6 +70,10 @@ SEC_FEED = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=%s&t
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 PLACEHOLDER = "you@example.com"
 BROWSER_UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0; +https://github.com/Jakeschincariol/day-trader-skill)"
+SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.json")
+DEFAULT_FORMS = "8-K,6-K,4"  # events, foreign issuers' reports, insider trades
+PER_FEED = 6  # world feeds: newest items kept per feed
+FEED_UA = "Mozilla/5.0 (compatible; trader-news/2.1)"  # some feeds drop a UA with a URL in it
 KEEP_DAYS = 30
 MOVE_PCT = 3.0  # a stock this far from yesterday's close is flagged as moving
 
@@ -164,7 +179,7 @@ class Fetcher(object):
         self.pause = pause
         self._last = 0.0
 
-    def get(self, url, name, sec=False):
+    def get(self, url, name, sec=False, ua=None):
         if self.offline:
             path = os.path.join(self.offline, name)
             if not os.path.isfile(path):
@@ -177,7 +192,7 @@ class Fetcher(object):
         if gap < self.pause:
             time.sleep(self.pause - gap)
         self._last = time.time()
-        headers = {"User-Agent": self.sec_ua if sec else BROWSER_UA, "Accept-Encoding": "gzip"}
+        headers = {"User-Agent": self.sec_ua if sec else (ua or BROWSER_UA), "Accept-Encoding": "gzip"}
         req = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
@@ -241,20 +256,58 @@ def parse_time(value):
     return d.astimezone(_dt.timezone.utc)
 
 
-def parse_rss(data, ticker):
-    """Yahoo headline RSS -> items."""
+def _clean(text):
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def parse_rss(data, ticker, source="Yahoo Finance", label=None):
+    """Any RSS 2.0, RSS 1.0 (RDF) or Atom feed -> items."""
     try:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
-        raise NewsError("RSS for %s is not valid XML: %s" % (ticker, exc))
+        raise NewsError("%s feed for %s is not valid XML: %s" % (source, ticker or label, exc))
     out = []
-    for it in root.iter("item"):
-        title = _text(it, "title")
+    for it in root.iter():
+        if _local(it.tag) not in ("item", "entry"):
+            continue
+        title = _clean(_text(it, "title"))
         link = _text(it, "link")
-        guid = _text(it, "guid") or link
-        out.append({"id": "rss:" + guid, "source": "Yahoo Finance", "kind": "headline",
-                    "ticker": ticker, "title": title, "summary": _text(it, "description"),
-                    "link": link, "time": parse_time(_text(it, "pubDate"))})
+        if not link:
+            for c in it.iter():
+                if _local(c.tag) == "link" and c.get("href"):
+                    link = c.get("href")
+                    break
+        guid = _text(it, "guid") or _text(it, "id") or link or title
+        when = (_text(it, "pubDate") or _text(it, "published") or _text(it, "updated")
+                or _text(it, "date"))
+        src = source
+        if source.startswith("Google") and " - " in title:
+            title, publisher = title.rsplit(" - ", 1)
+            src = "%s/%s" % ("Google" if source == "Google News" else source, publisher.strip())
+        summary = _clean(_text(it, "description") or _text(it, "summary"))
+        out.append({"id": "rss:" + guid, "source": src, "kind": "headline",
+                    "ticker": ticker, "label": label, "title": title,
+                    "summary": summary[:500], "link": link, "time": parse_time(when)})
+    return out
+
+
+def parse_finnhub(data, ticker):
+    """Finnhub company-news JSON -> items."""
+    try:
+        rows = json.loads(data.decode("utf-8") if isinstance(data, bytes) else data)
+    except ValueError:
+        raise NewsError("Finnhub news for %s is not JSON" % ticker)
+    if not isinstance(rows, list):
+        raise NewsError("Finnhub: %s" % (rows.get("error") if isinstance(rows, dict) else "bad reply"))
+    out = []
+    for r in rows:
+        when = r.get("datetime")
+        out.append({"id": "finnhub:%s" % (r.get("id") or r.get("url")),
+                    "source": "Finnhub/%s" % (r.get("source") or "?"), "kind": "headline",
+                    "ticker": ticker, "label": None, "title": _clean(r.get("headline")),
+                    "summary": _clean(r.get("summary"))[:500], "link": r.get("url") or "",
+                    "time": _dt.datetime.fromtimestamp(when, _dt.timezone.utc) if when else None})
     return out
 
 
@@ -381,6 +434,72 @@ def fingerprint(it):
 
 # ---------------------------------------------------------------- the check
 
+def load_sources(path=SOURCES):
+    doc = load_json(path) if path else None
+    if doc is None:
+        return {"ticker_feeds": [], "world_feeds": []}
+    doc.setdefault("ticker_feeds", [])
+    doc.setdefault("world_feeds", [])
+    return doc
+
+
+def _offline_miss(fetcher, exc):
+    return bool(fetcher.offline) and "no file" in str(exc)
+
+
+def collect_extra(fetcher, watch, sources, now=None, errors=None):
+    """The per-ticker feeds in sources.json (Google News, Nasdaq, ...)."""
+    errors = [] if errors is None else errors
+    now = now or _dt.datetime.now(_dt.timezone.utc)
+    items = []
+    for feed in sources.get("ticker_feeds", []):
+        if not feed.get("enabled", True):
+            continue
+        for t in sorted(watch):
+            url = (feed["url"].replace("{ticker}", yahoo_symbol(t))
+                   .replace("{from}", (now - _dt.timedelta(days=3)).strftime("%Y-%m-%d"))
+                   .replace("{to}", now.strftime("%Y-%m-%d")))
+            try:
+                data = fetcher.get(url, "feed-%s-%s.%s" % (
+                    feed["slug"], t, "json" if feed.get("type") == "finnhub" else "xml"), ua=FEED_UA)
+                if feed.get("type") == "finnhub":
+                    items += parse_finnhub(data, t)
+                else:
+                    items += [i for i in parse_rss(data, t, source=feed["name"])
+                              if not i["source"].startswith("Google/Yahoo")]  # Yahoo is read directly
+            except NewsError as exc:
+                if not _offline_miss(fetcher, exc):
+                    errors.append("%s for %s: %s" % (feed["name"], t, exc))
+    return items
+
+
+def world_feeds(sources, region=None, sector=None):
+    def hit(value, want):
+        return not want or any(w.lower() in (value or "").lower() for w in want.split(","))
+    return [f for f in sources.get("world_feeds", [])
+            if f.get("enabled", True) and hit(f.get("region"), region) and hit(f.get("sector"), sector)]
+
+
+def collect_world(fetcher, feeds, per_feed=PER_FEED, errors=None):
+    """World briefing: newest items of each regional and sector feed."""
+    errors = [] if errors is None else errors
+    items = []
+    for feed in feeds:
+        label = feed.get("region") if feed.get("region") not in (None, "Mundo") else feed.get("sector")
+        try:
+            got = parse_rss(fetcher.get(feed["url"], "world-%s.xml" % feed["slug"], ua=FEED_UA), "",
+                            source=feed["name"], label=label)
+        except NewsError as exc:
+            if not _offline_miss(fetcher, exc):
+                errors.append("%s: %s" % (feed["name"], exc))
+            continue
+        for it in got:
+            it["region"], it["sector"] = feed.get("region"), feed.get("sector")
+        got.sort(key=lambda i: i["time"] or _dt.datetime.min.replace(tzinfo=_dt.timezone.utc), reverse=True)
+        items += got[:per_feed]
+    return items
+
+
 def collect(fetcher, watch, state, sec=True, forms=("8-K",), count=10, errors=None):
     errors = [] if errors is None else errors
     items = []
@@ -407,6 +526,8 @@ def collect(fetcher, watch, state, sec=True, forms=("8-K",), count=10, errors=No
                                        "sec-%s-%s.xml" % (form, cik), sec=True)
                     items += parse_sec_atom(data, t)
                 except NewsError as exc:
+                    if form != "8-K" and _offline_miss(fetcher, exc):
+                        continue
                     errors.append("SEC %s for %s: %s" % (form, t, exc))
     return items
 
@@ -458,8 +579,8 @@ def render(items, errors, now, moves=None, move_pct=MOVE_PCT):
     for it in items:
         when = to_eastern(it["time"]).strftime("%Y-%m-%d %H:%M ET") if it["time"] else "time unknown"
         mark = "!" if it.get("important") else " "
-        who = ",".join(it["touches"]) or it["ticker"]
-        out.append("%s %s  %-11s %-13s %s" % (mark, when, who, it["source"], it["title"]))
+        who = ",".join(it["touches"]) or it["ticker"] or it.get("label") or ""
+        out.append("%s %s  %-11s %-13s %s" % (mark, when, who[:24], it["source"][:40], it["title"]))
         extra = []
         if it["tags"]:
             extra.append("tags: " + ", ".join(it["tags"]))
@@ -490,7 +611,15 @@ def main(argv=None):
     ap.add_argument("--state", default="trader/state/news.json")
     ap.add_argument("--hours", type=float, default=48, help="ignore items older than this")
     ap.add_argument("--all", action="store_true", help="show seen items too")
-    ap.add_argument("--forms", default="8-K", help="SEC forms to watch, comma separated")
+    ap.add_argument("--forms", default=DEFAULT_FORMS,
+                    help="SEC forms to watch, comma separated (default 8-K,6-K,4)")
+    ap.add_argument("--sources", default=SOURCES, help="extra feeds file (default sources.json)")
+    ap.add_argument("--no-extra", action="store_true", help="Yahoo and SEC only, no extra feeds")
+    ap.add_argument("--world", action="store_true", help="add the world briefing: regions and sectors")
+    ap.add_argument("--region", help="world feeds for these regions only, comma separated")
+    ap.add_argument("--sector", help="world feeds for these sectors only, comma separated")
+    ap.add_argument("--per-feed", type=int, default=PER_FEED, help="world items kept per feed")
+    ap.add_argument("--list-sources", action="store_true", help="print every feed and exit")
     ap.add_argument("--no-sec", action="store_true", help="headlines only")
     ap.add_argument("--no-moves", action="store_true", help="skip the price line per ticker")
     ap.add_argument("--move-pct", type=float, default=MOVE_PCT, help="flag a move this big (percent)")
@@ -502,13 +631,21 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
+    sources = load_sources(args.sources)
+    if args.list_sources:
+        for f in sources["ticker_feeds"]:
+            print("ticker  %-20s %s%s" % (f["name"], f["url"], "" if f.get("enabled", True) else "  (off)"))
+        for f in sources["world_feeds"]:
+            print("world   %-26s %-17s %-14s %s" % (f["name"], f.get("sector", ""), f.get("region", ""), f["url"]))
+        return 0
+    world = args.world or bool(args.region or args.sector)
     if args.tickers:
         watch = {t.upper(): None for t in args.tickers}
         known = watch_from_files(args.portfolio, args.watchlist, args.plan)
         watch.update({t: known[t] for t in watch if known.get(t)})
     else:
         watch = watch_from_files(args.portfolio, args.watchlist, args.plan)
-    if not watch:
+    if not watch and not world:
         print("news: no tickers. Pass --tickers, or run /trader-scanner first (it writes "
               "trader/watchlist.json).", file=sys.stderr)
         return 2
@@ -524,6 +661,13 @@ def main(argv=None):
     fetcher = Fetcher(ua, offline=args.offline)
     forms = [f.strip().upper() for f in args.forms.split(",") if f.strip()]
     items = collect(fetcher, watch, state, sec=sec, forms=forms, errors=errors)
+    if not args.no_extra:
+        items += collect_extra(fetcher, watch, sources, now, errors)
+    if world:
+        feeds = world_feeds(sources, args.region, args.sector)
+        if not feeds:
+            errors.append("no world feed matches --region %s --sector %s" % (args.region, args.sector))
+        items += collect_world(fetcher, feeds, args.per_feed, errors)
     items = dedupe(tag(items, watch))
     shown = select(items, state, now, hours=args.hours, show_all=args.all)
     moves = [] if args.no_moves else collect_moves(fetcher, watch, errors)

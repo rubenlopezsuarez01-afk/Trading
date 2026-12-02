@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel rdf:about="https://example.org/africa"><title>Africa business</title></channel>
+<item rdf:about="https://example.org/africa/1"><title>Kenya: Coca-Cola (KO) bottler expands plant in Nairobi</title><link>https://example.org/africa/1</link><dc:date>2026-10-13T09:30:00Z</dc:date></item>
+</rdf:RDF>

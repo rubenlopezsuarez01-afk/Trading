@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Central bank</title>
+<entry><title>Central bank keeps rates on hold, signals cut in December</title><link href="https://example.org/press/1"/><id>tag:press-1</id><updated>2026-10-13T12:00:00Z</updated><summary>Rates unchanged.</summary></entry>
+<entry><title>Older speech on inflation</title><link href="https://example.org/press/0"/><id>tag:press-0</id><updated>2026-10-01T12:00:00Z</updated></entry>
+</feed>

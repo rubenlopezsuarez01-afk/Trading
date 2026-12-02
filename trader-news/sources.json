@@ -1,0 +1,397 @@
+{
+  "_note": "Extra news sources for trader-news. ticker_feeds run once per ticker ({ticker} is replaced). world_feeds run with --world, filtered with --region and --sector. Every host must be allowed by the environment's network.",
+  "ticker_feeds": [
+    {
+      "name": "Google News",
+      "slug": "google",
+      "url": "https://news.google.com/rss/search?q={ticker}+stock+when:3d&hl=en-US&gl=US&ceid=US:en",
+      "enabled": true
+    },
+    {
+      "name": "Nasdaq",
+      "slug": "nasdaq",
+      "url": "https://www.nasdaq.com/feed/rssoutbound?symbol={ticker}",
+      "enabled": true
+    },
+    {
+      "name": "Seeking Alpha",
+      "slug": "seekingalpha",
+      "url": "https://seekingalpha.com/api/sa/combined/{ticker}.xml",
+      "enabled": true
+    },
+    {
+      "name": "Finnhub",
+      "slug": "finnhub",
+      "type": "finnhub",
+      "url": "https://finnhub.io/api/v1/company-news?symbol={ticker}&from={from}&to={to}",
+      "enabled": false,
+      "note": "Free key from finnhub.io. Saved as a network secret (header X-Finnhub-Token) for finnhub.io, then set enabled to true."
+    }
+  ],
+  "world_feeds": [
+    {
+      "name": "Fed",
+      "slug": "fed",
+      "sector": "Bancos centrales",
+      "region": "EEUU",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml"
+    },
+    {
+      "name": "BCE",
+      "slug": "bce",
+      "sector": "Bancos centrales",
+      "region": "Europa",
+      "url": "https://www.ecb.europa.eu/rss/press.html"
+    },
+    {
+      "name": "Banco de Japon",
+      "slug": "banco-de-japon",
+      "sector": "Bancos centrales",
+      "region": "Japon",
+      "url": "https://www.boj.or.jp/en/rss/whatsnew.xml"
+    },
+    {
+      "name": "Banco de Inglaterra",
+      "slug": "banco-de-inglaterra",
+      "sector": "Bancos centrales",
+      "region": "Reino Unido",
+      "url": "https://www.bankofengland.co.uk/rss/news"
+    },
+    {
+      "name": "RBA",
+      "slug": "rba",
+      "sector": "Bancos centrales",
+      "region": "Australia",
+      "url": "https://www.rba.gov.au/rss/rss-cb-media-releases.xml"
+    },
+    {
+      "name": "MarketWatch",
+      "slug": "marketwatch",
+      "sector": "Mercados",
+      "region": "EEUU",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+    },
+    {
+      "name": "Investing.com",
+      "slug": "investing-com",
+      "sector": "Mercados",
+      "region": "Mundo",
+      "url": "https://www.investing.com/rss/news.rss"
+    },
+    {
+      "name": "Expansion",
+      "slug": "expansion",
+      "sector": "Mercados",
+      "region": "Espana",
+      "url": "https://e00-expansion.uecdn.es/rss/mercados.xml"
+    },
+    {
+      "name": "Cinco Dias",
+      "slug": "cinco-dias",
+      "sector": "Mercados",
+      "region": "Espana",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"
+    },
+    {
+      "name": "BBC Business",
+      "slug": "bbc-business",
+      "sector": "Mercados",
+      "region": "Reino Unido",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml"
+    },
+    {
+      "name": "Google: Europa",
+      "slug": "google-europa",
+      "sector": "Mercados",
+      "region": "Europa",
+      "url": "https://news.google.com/rss/search?q=European+stocks+STOXX+600+DAX+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Nikkei Asia",
+      "slug": "nikkei-asia",
+      "sector": "Mercados",
+      "region": "Asia",
+      "url": "https://asia.nikkei.com/rss/feed/nar"
+    },
+    {
+      "name": "SCMP Business",
+      "slug": "scmp-business",
+      "sector": "Mercados",
+      "region": "China",
+      "url": "https://www.scmp.com/rss/92/feed"
+    },
+    {
+      "name": "SCMP China economy",
+      "slug": "scmp-china-economy",
+      "sector": "Macro",
+      "region": "China",
+      "url": "https://www.scmp.com/rss/318421/feed"
+    },
+    {
+      "name": "Google: China",
+      "slug": "google-china",
+      "sector": "Mercados",
+      "region": "China",
+      "url": "https://news.google.com/rss/search?q=China+stocks+Hang+Seng+Shanghai+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: Japon",
+      "slug": "google-japon",
+      "sector": "Mercados",
+      "region": "Japon",
+      "url": "https://news.google.com/rss/search?q=Nikkei+Topix+Japan+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: Corea",
+      "slug": "google-corea",
+      "sector": "Mercados",
+      "region": "Corea",
+      "url": "https://news.google.com/rss/search?q=KOSPI+Korea+stocks+Samsung+SK+Hynix+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: Taiwan",
+      "slug": "google-taiwan",
+      "sector": "Mercados",
+      "region": "Taiwan",
+      "url": "https://news.google.com/rss/search?q=Taiwan+stocks+TAIEX+TSMC+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: India",
+      "slug": "google-india",
+      "sector": "Mercados",
+      "region": "India",
+      "url": "https://news.google.com/rss/search?q=Sensex+Nifty+India+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "ABC Business",
+      "slug": "abc-business",
+      "sector": "Mercados",
+      "region": "Australia",
+      "url": "https://www.abc.net.au/news/feed/51892/rss.xml"
+    },
+    {
+      "name": "Google: Canada",
+      "slug": "google-canada",
+      "sector": "Mercados",
+      "region": "Canada",
+      "url": "https://news.google.com/rss/search?q=TSX+Canada+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "MercoPress",
+      "slug": "mercopress",
+      "sector": "Macro",
+      "region": "Latinoamerica",
+      "url": "https://en.mercopress.com/rss/economy"
+    },
+    {
+      "name": "El Financiero",
+      "slug": "el-financiero",
+      "sector": "Mercados",
+      "region": "Mexico",
+      "url": "https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/?outputType=xml"
+    },
+    {
+      "name": "InfoMoney",
+      "slug": "infomoney",
+      "sector": "Mercados",
+      "region": "Brasil",
+      "url": "https://www.infomoney.com.br/feed/"
+    },
+    {
+      "name": "Google: Latam",
+      "slug": "google-latam",
+      "sector": "Mercados",
+      "region": "Latinoamerica",
+      "url": "https://news.google.com/rss/search?q=Latin+America+markets+Bovespa+Mexico+peso+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "allAfrica Business",
+      "slug": "allafrica-business",
+      "sector": "Macro",
+      "region": "Africa",
+      "url": "https://allafrica.com/tools/headlines/rdf/business/headlines.rdf"
+    },
+    {
+      "name": "Moneyweb",
+      "slug": "moneyweb",
+      "sector": "Mercados",
+      "region": "Sudafrica",
+      "url": "https://www.moneyweb.co.za/feed/"
+    },
+    {
+      "name": "BusinessDay",
+      "slug": "businessday",
+      "sector": "Mercados",
+      "region": "Nigeria",
+      "url": "https://businessday.ng/feed/"
+    },
+    {
+      "name": "Google: Africa",
+      "slug": "google-africa",
+      "sector": "Mercados",
+      "region": "Africa",
+      "url": "https://news.google.com/rss/search?q=Africa+stocks+economy+JSE+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: Oriente Medio",
+      "slug": "google-oriente-medio",
+      "sector": "Geopolitica",
+      "region": "Oriente Medio",
+      "url": "https://news.google.com/rss/search?q=Middle+East+economy+oil+Iran+Israel+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: Golfo",
+      "slug": "google-golfo",
+      "sector": "Mercados",
+      "region": "Oriente Medio",
+      "url": "https://news.google.com/rss/search?q=Gulf+markets+Saudi+Tadawul+Dubai+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: emergentes",
+      "slug": "google-emergentes",
+      "sector": "Mercados",
+      "region": "Emergentes",
+      "url": "https://news.google.com/rss/search?q=emerging+markets+stocks+MSCI+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: tecnologia",
+      "slug": "google-tecnologia",
+      "sector": "Tecnologia",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=technology+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "TechCrunch",
+      "slug": "techcrunch",
+      "sector": "Tecnologia",
+      "region": "Mundo",
+      "url": "https://techcrunch.com/feed/"
+    },
+    {
+      "name": "Google: semiconductores",
+      "slug": "google-semiconductores",
+      "sector": "Semiconductores",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=semiconductor+stocks+chips+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "OilPrice",
+      "slug": "oilprice",
+      "sector": "Energia",
+      "region": "Mundo",
+      "url": "https://oilprice.com/rss/main"
+    },
+    {
+      "name": "Google: energia",
+      "slug": "google-energia",
+      "sector": "Energia",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=oil+prices+OPEC+refiners+energy+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: bancos",
+      "slug": "google-bancos",
+      "sector": "Finanzas",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=bank+stocks+financials+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: salud",
+      "slug": "google-salud",
+      "sector": "Salud",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=pharma+biotech+healthcare+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: consumo",
+      "slug": "google-consumo",
+      "sector": "Consumo",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=retail+consumer+stocks+spending+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: industria",
+      "slug": "google-industria",
+      "sector": "Industria",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=industrial+stocks+manufacturing+PMI+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Mining.com",
+      "slug": "mining-com",
+      "sector": "Materiales",
+      "region": "Mundo",
+      "url": "https://www.mining.com/feed/"
+    },
+    {
+      "name": "Google: oro",
+      "slug": "google-oro",
+      "sector": "Materias primas",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=gold+price+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: agricultura",
+      "slug": "google-agricultura",
+      "sector": "Materias primas",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=wheat+corn+soybean+prices+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: utilities",
+      "slug": "google-utilities",
+      "sector": "Utilities",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=utilities+stocks+power+grid+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: inmobiliario",
+      "slug": "google-inmobiliario",
+      "sector": "Inmobiliario",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=real+estate+REIT+housing+market+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: telecom",
+      "slug": "google-telecom",
+      "sector": "Telecom",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=telecom+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: automocion",
+      "slug": "google-automocion",
+      "sector": "Automocion",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=automakers+EV+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: defensa",
+      "slug": "google-defensa",
+      "sector": "Defensa",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=defense+stocks+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: bonos",
+      "slug": "google-bonos",
+      "sector": "Bonos y divisas",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=bond+yields+Treasuries+Bund+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google: divisas",
+      "slug": "google-divisas",
+      "sector": "Bonos y divisas",
+      "region": "Mundo",
+      "url": "https://news.google.com/rss/search?q=euro+dollar+yen+currency+markets+when%3A2d&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "CoinDesk",
+      "slug": "coindesk",
+      "sector": "Cripto",
+      "region": "Mundo",
+      "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    }
+  ]
+}

@@ -2,14 +2,17 @@
 name: trader-news
 description: >-
   News Monitor. Tracks breaking news on every stock you watch and flags what
-  moves it: Yahoo Finance headlines per ticker, each company's 8-K filings on
-  SEC EDGAR (earnings, CEO changes, deals, restatements, bankruptcy) and how
-  far each stock is from yesterday's close. Shows only what is new since the
+  moves it: Yahoo Finance, Google News, Nasdaq and Seeking Alpha headlines per
+  ticker (Finnhub with a free key), each company's 8-K, 6-K and insider (Form 4)
+  filings on SEC EDGAR and how far each stock is from yesterday's close. A
+  world briefing (--world) adds central banks, markets on every continent and
+  every sector. Shows only what is new since the
   last check, newest first, in New York time, tags each item (earnings,
   analyst, deal, halt, regulatory, macro...) and never repeats one. Use when
   the user says "any news on TSLA", "why is this moving", "what's the news on
   my watchlist", "morning briefing", "pre-market news", "monitor the news",
-  "did anything break", "check the 8-Ks", or after /trader-scanner finds setups.
+  "did anything break", "check the 8-Ks", "world news", "what is happening in
+  Asia", "energy sector news", or after /trader-scanner finds setups.
 argument-hint: "[tickers]"
 ---
 
@@ -38,7 +41,9 @@ python3 "${CLAUDE_SKILL_DIR}/news.py" --no-sec --json
 | `trader/portfolio.json` | what you hold (trader-broker records fills there) |
 | Yahoo Finance headline RSS | `https://feeds.finance.yahoo.com/rss/2.0/headline?s=TSLA&region=US&lang=en-US` |
 | Yahoo Finance chart endpoint | the last price against yesterday's close (unofficial, can lag) |
-| SEC EDGAR company Atom feed | 8-K by default (`--forms 8-K,10-Q` for more); needs `sec_user_agent` in `trader/config.json` or `SEC_USER_AGENT`, else filings are skipped with a note |
+| `sources.json` next to the script, `ticker_feeds` | Google News, Nasdaq and Seeking Alpha RSS per ticker; Finnhub JSON once a free key is saved as a network secret for finnhub.io (header `X-Finnhub-Token`) and `enabled` is true. `--no-extra` turns them off |
+| `sources.json`, `world_feeds` (`--world`) | central banks (Fed, ECB, Bank of Japan, Bank of England, RBA), markets in the US, Europe, Spain, the UK, China, Japan, Korea, Taiwan, India, Australia, Canada, Latin America, Brazil, Mexico, Africa, the Middle East and emerging markets, and every sector (technology, chips, energy, banks, health, consumer, industry, materials, gold, farm goods, utilities, real estate, telecom, autos, defence, bonds and currencies, crypto). `--region` and `--sector` filter, `--per-feed` caps each feed, `--list-sources` prints them all |
+| SEC EDGAR company Atom feed | 8-K, 6-K and 4 by default (`--forms 8-K,10-Q` for others); needs `sec_user_agent` in `trader/config.json` or `SEC_USER_AGENT`, else filings are skipped with a note |
 | `trader/state/news.json` | what has been shown (kept 30 days) and each ticker's CIK |
 
 ## The rules
@@ -63,7 +68,9 @@ python3 "${CLAUDE_SKILL_DIR}/news.py" --no-sec --json
 
 1. Run the check: `python3 "${CLAUDE_SKILL_DIR}/news.py"`. Exit code 1 means
    nothing new. `--all` shows items already seen, `--json` gives everything
-   machine readable, `--dry-run` leaves the state alone.
+   machine readable, `--dry-run` leaves the state alone. For the world view:
+   `news.py --world --hours 24 --per-feed 3`, or narrow it with
+   `--region Asia,China` or `--sector Energia`.
 2. Read the items that matter: every `!` filing, anything tagged earnings,
    halt, legal, regulatory or risk, and every MOVING ticker first.
 3. Write a short brief, per ticker: what happened, the source and link, the

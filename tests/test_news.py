@@ -204,5 +204,92 @@ class Check(unittest.TestCase):
         self.assertEqual(state["last_check"], now.isoformat())
 
 
+class Sources(unittest.TestCase):
+    SRC = os.path.join(DIR, "sources-test.json")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        none = os.path.join(self.tmp.name, "none.json")
+        self.base = ["--offline", DIR, "--state", os.path.join(self.tmp.name, "news.json"),
+                     "--now", NOW, "--portfolio", none, "--watchlist", none, "--plan", none,
+                     "--sources", self.SRC, "--dry-run", "--no-moves"]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_google_news_splits_the_publisher(self):
+        items = news.parse_rss(raw("feed-gnews-AAPL.xml"), "AAPL", source="Google News")
+        self.assertEqual(items[0]["source"], "Google/Reuters")
+        self.assertEqual(items[0]["title"], "Apple (AAPL) shares climb after iPhone demand beats forecasts")
+        self.assertEqual(items[0]["summary"], "Apple shares climb")  # HTML stripped
+
+    def test_atom_and_rdf_feeds(self):
+        atom = news.parse_rss(raw("world-test-central-bank.xml"), "", source="CB", label="Europa")
+        self.assertEqual(len(atom), 2)
+        self.assertEqual(atom[0]["link"], "https://example.org/press/1")
+        self.assertEqual(atom[0]["time"].isoformat(), "2026-10-13T12:00:00+00:00")
+        rdf = news.parse_rss(raw("world-test-africa.xml"), "", source="AF", label="Africa")
+        self.assertEqual(len(rdf), 1)
+        self.assertEqual(rdf[0]["time"].isoformat(), "2026-10-13T09:30:00+00:00")
+
+    def test_finnhub_json(self):
+        items = news.parse_finnhub(raw("feed-fh-KO.json"), "KO")
+        self.assertEqual(items[0]["source"], "Finnhub/Reuters")
+        self.assertEqual(items[0]["time"].isoformat(), "2026-10-12T16:00:00+00:00")
+        with self.assertRaises(news.NewsError):
+            news.parse_finnhub(b'{"error": "Invalid API key"}', "KO")
+
+    def test_extra_ticker_feeds(self):
+        code, out, err = run(["--tickers", "AAPL", "KO", "--no-sec", "--hours", "72", "--json"] + self.base)
+        self.assertEqual(code, 0, err)
+        data = json.loads(out)
+        sources = {i["source"] for i in data["items"]}
+        self.assertIn("Google/Reuters", sources)
+        self.assertIn("Finnhub/Reuters", sources)
+        self.assertNotIn("Google/Yahoo Finance", sources)  # Yahoo is read directly
+        self.assertEqual(data["notes"], [])  # missing offline files are not errors
+        code, out, _ = run(["--tickers", "AAPL", "--no-sec", "--hours", "72", "--json", "--no-extra"] + self.base)
+        self.assertNotIn("Google/Reuters", {i["source"] for i in json.loads(out)["items"]})
+
+    def test_world_briefing_without_tickers(self):
+        code, out, err = run(["--world", "--hours", "48"] + self.base)
+        self.assertEqual(code, 0, err)
+        self.assertIn("Europa", out)
+        self.assertIn("Central bank keeps rates on hold", out)
+        self.assertIn("bottler expands", out)
+        self.assertNotIn("Older speech", out)  # outside the window
+        code, out, _ = run(["--region", "africa", "--hours", "48"] + self.base)
+        self.assertIn("bottler expands", out)
+        self.assertNotIn("Central bank", out)
+        code, out, _ = run(["--sector", "Nada", "--hours", "48"] + self.base)
+        self.assertIn("no world feed matches", out)
+
+    def test_world_item_touches_a_watched_ticker(self):
+        code, out, err = run(["--world", "--tickers", "KO", "--no-sec", "--hours", "48", "--json",
+                              "--no-extra"] + self.base)
+        hit = [i for i in json.loads(out)["items"] if "bottler" in i["title"]]
+        self.assertEqual(hit[0]["touches"], ["KO"])
+
+    def test_list_sources(self):
+        code, out, _ = run(["--list-sources", "--sources", self.SRC])
+        self.assertEqual(code, 0)
+        self.assertIn("ticker  Google News", out)
+        self.assertIn("Test Africa", out)
+
+    def test_shipped_sources_file(self):
+        doc = news.load_sources(news.SOURCES)
+        self.assertGreaterEqual(len(doc["ticker_feeds"]), 3)
+        self.assertGreaterEqual(len(doc["world_feeds"]), 40)
+        slugs = [f["slug"] for f in doc["ticker_feeds"] + doc["world_feeds"]]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        regions = {f["region"] for f in doc["world_feeds"]}
+        for r in ("Europa", "Espana", "Asia", "China", "India", "Latinoamerica", "Africa",
+                  "Oriente Medio", "Australia", "EEUU"):
+            self.assertIn(r, regions)
+        for f in doc["ticker_feeds"] + doc["world_feeds"]:
+            self.assertTrue(f["url"].startswith("https://"), f["name"])
+        self.assertIn("{ticker}", doc["ticker_feeds"][0]["url"])
+
+
 if __name__ == "__main__":
     unittest.main()
