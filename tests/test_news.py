@@ -225,6 +225,7 @@ class Names(unittest.TestCase):
         self.assertEqual(news.short_name("Cemex, S.A.B. de C.V. Sponsored ADR"), "Cemex")
         self.assertEqual(news.short_name("NOV Inc. Common Stock"), "NOV Inc")
         self.assertEqual(news.short_name("Riskified Ltd. Class A Ordinary Shares"), "Riskified")
+        self.assertEqual(news.short_name("ASML Holding N.V. - New York Registry Shares"), "ASML Holding")
         self.assertEqual(news.search_query("CX", "Cemex, S.A.B. de C.V. Sponsored ADR"), "%22Cemex%22+stock")
         self.assertEqual(news.search_query("ZZZ", None), "ZZZ+stock")
 

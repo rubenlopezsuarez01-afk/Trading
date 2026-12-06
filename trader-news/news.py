@@ -439,7 +439,7 @@ def fingerprint(it):
 # ---------------------------------------------------------------- the check
 
 UNIVERSE = "trader/universe.txt"  # SYMBOL|Name, written by trader-scanner
-_CUT = (" Common Stock", " Class ", " Ordinary", " Sponsored", " American Depositary", " New Common",
+_CUT = (" - ", " New York Registry", " Common Stock", " Class ", " Ordinary", " Sponsored", " American Depositary", " New Common",
         " Depositary", " Units", " Common Shares", " Shares")
 _SUFFIX = (", Inc.", " Inc.", ", Inc", " Inc", " Corporation", " Corp.", " Corp", " Ltd.", " Ltd",
            " Limited", " plc", " PLC", " N.V.", " S.A.B. de C.V.", " S.A.", " SE", " AG", " Co.",
