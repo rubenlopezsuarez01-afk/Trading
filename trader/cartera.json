@@ -11,7 +11,10 @@
       "precio_entrada_usd": 351.43,
       "stop_usd": 330.34,
       "vender_desde": "2026-12-09",
-      "tipo": "swing ~1 semana, fracciones por importe"
+      "tipo": "~3 meses (desde 2026-12-01), fracciones por importe: sin stop-loss en TR, alerta de precio",
+      "salida_objetivo": "2027-03-02",
+      "alerta_tr_eur": 306,
+      "nota": "Resultados 2027-01-28 dentro del plazo. Revisar si cierra por debajo de 314 USD (minimo de 20 dias)."
     },
     {
       "ticker": "CBSH",
