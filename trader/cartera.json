@@ -9,27 +9,13 @@
       "comision_compra_eur": 1,
       "fecha_compra": "2026-12-01",
       "precio_entrada_usd": 351.43,
-      "stop_usd": 330.34,
+      "stop_usd": 327.4,
       "vender_desde": "2026-12-09",
       "tipo": "~3 meses (desde 2026-12-01), fracciones por importe: sin stop-loss en TR, alerta de precio",
       "salida_objetivo": "2027-03-02",
       "alerta_tr_eur": 306,
-      "nota": "Resultados 2027-01-28 dentro del plazo. Revisar si cierra por debajo de 314 USD (minimo de 20 dias)."
-    },
-    {
-      "ticker": "CBSH",
-      "nombre": "Commerce Bancshares",
-      "invertido_eur": 46.0,
-      "comision_compra_eur": 1,
-      "fecha_compra": "2026-12-02",
-      "precio_entrada_usd": 49.92,
-      "stop_usd": 45.92,
-      "stop_pct": -8,
-      "vender_desde": "2027-03-02",
-      "tipo": "~3 meses, 1 accion entera con stop-loss real",
-      "acciones": 1,
-      "precio_entrada_eur": 46.0,
-      "stop_eur": 42.32
+      "nota": "Resultados 2027-01-28 dentro del plazo. Revisar si cierra por debajo de 314 USD (minimo de 20 dias).",
+      "nota_stop": "El stop manda en EUR (306). En USD depende del cambio."
     }
   ],
   "etf": [
@@ -79,7 +65,30 @@
   },
   "margen_mes": {
     "mes": "2026-12",
-    "disponible_eur": 153,
-    "nota": "200 - 47 (CBSH 46 + 1 comision) = 153. Si se crea el plan de oro de 100, quedan 53."
-  }
+    "disponible_eur": 194.32,
+    "nota": "153 + 41.32 de la venta de CBSH (42.32 - 1 de comision). Plan de oro (100) aun no creado."
+  },
+  "cerradas": [
+    {
+      "ticker": "CBSH",
+      "nombre": "Commerce Bancshares",
+      "invertido_eur": 46.0,
+      "comision_compra_eur": 1,
+      "fecha_compra": "2026-12-02",
+      "precio_entrada_usd": 49.92,
+      "stop_usd": 45.92,
+      "stop_pct": -8,
+      "vender_desde": "2027-03-02",
+      "tipo": "~3 meses, 1 accion entera con stop-loss real",
+      "acciones": 1,
+      "precio_entrada_eur": 46.0,
+      "stop_eur": 42.32,
+      "fecha_venta": "2026-12-14",
+      "precio_venta_eur": 42.32,
+      "comision_venta_eur": 1,
+      "resultado_eur": -5.68,
+      "motivo": "stop-loss -8% ejecutado",
+      "nota": "precio de venta aproximado (nivel del stop); confirmar con el usuario"
+    }
+  ]
 }
