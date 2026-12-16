@@ -16,6 +16,32 @@
       "alerta_tr_eur": 306,
       "nota": "Resultados 2027-01-28 dentro del plazo. Revisar si cierra por debajo de 314 USD (minimo de 20 dias).",
       "nota_stop": "El stop manda en EUR (306). En USD depende del cambio."
+    },
+    {
+      "ticker": "NVDA",
+      "nombre": "Nvidia",
+      "invertido_eur": 40,
+      "comision_compra_eur": 1,
+      "fecha_compra": "2026-12-16",
+      "precio_entrada_usd": 122.19,
+      "precio_entrada_eur_aprox": 114.2,
+      "stop_eur_alerta": 105.63,
+      "tipo": "fracciones por importe, sin stop-loss en TR: alerta de precio",
+      "pendiente_confirmar": "precio real de compra en EUR",
+      "nota": "Escandalo del CEO (testimonio en el Congreso). Mueve ~5,8% al dia."
+    },
+    {
+      "ticker": "ASML",
+      "yahoo": "ASML.AS",
+      "nombre": "ASML",
+      "invertido_eur": 40,
+      "comision_compra_eur": 1,
+      "fecha_compra": "2026-12-16",
+      "precio_entrada_eur_aprox": 1250.8,
+      "stop_eur_alerta": 1156.99,
+      "tipo": "fracciones por importe, sin stop-loss en TR: alerta de precio",
+      "pendiente_confirmar": "precio real de compra en EUR",
+      "nota": "Riesgo regulatorio EEUU-China. Resultados a mediados de enero."
     }
   ],
   "etf": [
@@ -65,8 +91,8 @@
   },
   "margen_mes": {
     "mes": "2026-12",
-    "disponible_eur": 194.32,
-    "nota": "153 + 41.32 de la venta de CBSH (42.32 - 1 de comision). Plan de oro (100) aun no creado."
+    "disponible_eur": 112.32,
+    "nota": "153 + 41.32 de la venta de CBSH (42.32 - 1 de comision). Plan de oro (100) aun no creado. Menos 82 EUR: NVDA 40+1 y ASML 40+1 (2026-12-16)."
   },
   "cerradas": [
     {
