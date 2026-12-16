@@ -3,21 +3,6 @@
   "actualizado": "2026-12-02",
   "acciones": [
     {
-      "ticker": "VLO",
-      "nombre": "Valero Energy",
-      "invertido_eur": 50,
-      "comision_compra_eur": 1,
-      "fecha_compra": "2026-12-01",
-      "precio_entrada_usd": 351.43,
-      "stop_usd": 327.4,
-      "vender_desde": "2026-12-09",
-      "tipo": "~3 meses (desde 2026-12-01), fracciones por importe: sin stop-loss en TR, alerta de precio",
-      "salida_objetivo": "2027-03-02",
-      "alerta_tr_eur": 306,
-      "nota": "Resultados 2027-01-28 dentro del plazo. Revisar si cierra por debajo de 314 USD (minimo de 20 dias).",
-      "nota_stop": "El stop manda en EUR (306). En USD depende del cambio."
-    },
-    {
       "ticker": "NVDA",
       "nombre": "Nvidia",
       "invertido_eur": 40,
@@ -91,8 +76,8 @@
   },
   "margen_mes": {
     "mes": "2026-12",
-    "disponible_eur": 112.32,
-    "nota": "153 + 41.32 de la venta de CBSH (42.32 - 1 de comision). Plan de oro (100) aun no creado. Menos 82 EUR: NVDA 40+1 y ASML 40+1 (2026-12-16)."
+    "disponible_eur": 158.57,
+    "nota": "153 + 41.32 de la venta de CBSH (42.32 - 1 de comision). Plan de oro (100) aun no creado. Menos 82 EUR: NVDA 40+1 y ASML 40+1 (2026-12-16). Mas 46.25 EUR de la venta de VLO (2026-12-16)."
   },
   "cerradas": [
     {
@@ -115,6 +100,28 @@
       "resultado_eur": -5.68,
       "motivo": "stop-loss -8% ejecutado",
       "nota": "precio de venta aproximado (nivel del stop); confirmar con el usuario"
+    },
+    {
+      "ticker": "VLO",
+      "nombre": "Valero Energy",
+      "invertido_eur": 50,
+      "comision_compra_eur": 1,
+      "fecha_compra": "2026-12-01",
+      "precio_entrada_usd": 351.43,
+      "stop_usd": 327.4,
+      "vender_desde": "2026-12-09",
+      "tipo": "~3 meses (desde 2026-12-01), fracciones por importe: sin stop-loss en TR, alerta de precio",
+      "salida_objetivo": "2027-03-02",
+      "alerta_tr_eur": 306,
+      "nota": "precio de venta aproximado; confirmar con el usuario",
+      "nota_stop": "El stop manda en EUR (306). En USD depende del cambio.",
+      "fecha_venta": "2026-12-16",
+      "precio_venta_usd_aprox": 326.01,
+      "precio_venta_eur_aprox": 304.7,
+      "valor_venta_eur_aprox": 47.25,
+      "comision_venta_eur": 1,
+      "resultado_eur": -4.75,
+      "motivo": "alerta de stop (306 EUR) tocada, venta manual"
     }
   ]
 }
