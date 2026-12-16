@@ -267,8 +267,15 @@ def yahoo_get(path):
     raise ScanError("Yahoo answered %s for %s" % (last, path.split("?")[0]))
 
 
+EXCHANGE_SUFFIX = ("HK", "DE", "AS", "PA", "MI", "L", "T", "SW", "TO", "MC", "F", "SS", "SZ", "KS", "AX")
+
+
 def to_yahoo(sym):
-    return sym.upper().replace(".", "-")
+    """BRK.B -> BRK-B (a US share class); ENR.DE or 0992.HK keep their exchange suffix."""
+    sym = sym.upper()
+    if "." in sym and sym.rsplit(".", 1)[1] in EXCHANGE_SUFFIX:
+        return sym
+    return sym.replace(".", "-")
 
 
 def spark_path(symbols, rng, interval):
