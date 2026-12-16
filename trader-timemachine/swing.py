@@ -59,11 +59,21 @@ def closes_from_chart(doc):
     return out
 
 
+EXCHANGE_SUFFIX = ("HK", "DE", "AS", "PA", "MI", "L", "T", "SW", "TO", "MC", "F", "SS", "SZ", "KS", "AX")
+
+
+def yahoo_symbol(sym):
+    """BRK.B -> BRK-B (a US share class), but 0992.HK and ASML.AS keep their exchange suffix."""
+    if "." in sym and sym.rsplit(".", 1)[1].upper() in EXCHANGE_SUFFIX:
+        return sym
+    return sym.replace(".", "-")
+
+
 def fetch(sym, rng="2y"):
     last = None
     for host in ("query1", "query2"):
         try:
-            req = urllib.request.Request(CHART % (host, sym.replace(".", "-"), rng),
+            req = urllib.request.Request(CHART % (host, yahoo_symbol(sym), rng),
                                          headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return closes_from_chart(json.load(resp))

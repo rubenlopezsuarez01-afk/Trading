@@ -12,6 +12,11 @@ def series(values):
 
 
 class Swing(unittest.TestCase):
+    def test_yahoo_symbols(self):
+        self.assertEqual(swing.yahoo_symbol("BRK.B"), "BRK-B")
+        self.assertEqual(swing.yahoo_symbol("0992.HK"), "0992.HK")
+        self.assertEqual(swing.yahoo_symbol("ASML.AS"), "ASML.AS")
+
     def test_replay_measures_the_hold_after_each_signal(self):
         # a steady climb: every day is a 20-day closing-high breakout
         closes = series([100 + i for i in range(60)])
