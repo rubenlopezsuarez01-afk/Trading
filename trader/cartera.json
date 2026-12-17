@@ -123,5 +123,22 @@
       "resultado_eur": -4.75,
       "motivo": "alerta de stop (306 EUR) tocada, venta manual"
     }
+  ],
+  "planes_pendientes": [
+    {
+      "ticker": "CCJ",
+      "nombre": "Cameco",
+      "estado": "plan, aun no comprado",
+      "creado": "2026-12-17",
+      "orden": "comprar 1 accion entera, orden limitada a 62.00 EUR (no perseguir si abre muy arriba)",
+      "senal": "bull_flag + recupera media de 20 dias (2026-12-16); historico 21 sesiones: mediana +13.8%, sube 75%, peor -13.1%",
+      "stop_eur": 54.5,
+      "stop_usd_aprox": 58.3,
+      "objetivo_eur": 70.5,
+      "objetivo_usd_aprox": 75.4,
+      "salida_por_tiempo": "2027-01-19",
+      "perdida_max_eur_aprox": 9.5,
+      "nota": "Supera el limite de 5 EUR por operacion: aceptado por el usuario al pedir el plan."
+    }
   ]
 }
